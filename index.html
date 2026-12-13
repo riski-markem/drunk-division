@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drunx">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 <title>DRUNX DIVISION</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +39,7 @@
 </div>
 </form>
 </div>
+<button class="btn ghost install-btn" hidden onclick="installApp()">Instal Aplikasi</button>
 </main>
 
 <div class="wrap" id="app" hidden>
@@ -40,6 +48,7 @@
 <h1>DRUNX DIVISION</h1>
 <div class="top-actions">
 <span class="admin-badge" id="adminBadge"></span>
+<button class="btn ghost sm install-btn" hidden onclick="installApp()">Instal Aplikasi</button>
 <button class="btn ghost sm" id="switchBtn" onclick="changeAdmin()">Ganti Akun</button>
 <button class="btn ghost sm" data-super onclick="openData()">Data</button>
 </div>
@@ -55,6 +64,7 @@
 <div class="kasir">
 <div>
 <div class="search"><input id="q" type="search" placeholder="Cari nama atau kode barang" autocomplete="off" oninput="renderCatalog()"></div>
+<div class="lowstock" id="lowStock" hidden></div>
 <div class="bs"><h2>Best seller</h2><div class="bs-list" id="bs"></div></div>
 <div class="grid" id="grid"></div>
 </div>

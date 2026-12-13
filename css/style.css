@@ -60,6 +60,16 @@ label{display:flex;flex-direction:column;gap:5px;color:var(--dim);font-size:14px
 .kasir{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
 .search{margin-bottom:12px}
 .search input{min-height:52px;font-size:18px;border:2px solid var(--bone)}
+.lowstock{margin-bottom:12px;border:2px dashed var(--red);border-radius:12px;background:rgba(214,69,53,.08)}
+.lowstock summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:0 14px;list-style:none;cursor:pointer;color:var(--red);font:400 16px/1 var(--stencil);letter-spacing:.04em}
+.lowstock summary::-webkit-details-marker{display:none}
+.lowstock summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s;flex:none}
+.lowstock details[open] summary::after{transform:rotate(225deg)}
+.lowstock ul{list-style:none;max-height:220px;overflow:auto;border-top:1px dashed var(--red);padding:4px 14px 6px}
+.lowstock li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lowstock li:last-child{border-bottom:0}
+.ls-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls-sz{flex:none;color:var(--red);font-weight:700;text-align:right}
 .bs{margin-bottom:14px}
 .bs-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .bs-item{display:flex;gap:8px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:60px}

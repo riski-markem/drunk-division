@@ -30,7 +30,32 @@ function renderBest(){
   ).join('');
 }
 
+function lowStockItems(){
+  const out=[];
+  store.products.forEach(p=>{
+    const rows=(p.stok||[]).filter(r=>r.q<=LOW_STOCK);
+    if(rows.length)out.push({name:p.name,rows});
+  });
+  return out.sort((a,b)=>a.name.localeCompare(b.name));
+}
+function renderLowStock(){
+  const box=$('lowStock');
+  if(!box)return;
+  if(!dataLoaded()){box.hidden=true;return}
+  const items=lowStockItems();
+  if(!items.length){box.hidden=true;box.innerHTML='';return}
+  const old=box.querySelector('details');
+  const open=old?old.open:false;
+  const count=items.reduce((a,i)=>a+i.rows.length,0);
+  const list=items.map(i=>
+    '<li><span class="ls-nm">'+esc(i.name)+'</span><span class="ls-sz">'+i.rows.map(r=>esc(r.s)+' '+(r.q>0?fmt(r.q):'habis')).join(' · ')+'</span></li>'
+  ).join('');
+  box.innerHTML='<details'+(open?' open':'')+'><summary>Stok menipis · '+fmt(count)+' size</summary><ul>'+list+'</ul></details>';
+  box.hidden=false;
+}
+
 function renderCatalog(){
+  renderLowStock();
   const grid=$('grid');
   if(!dataLoaded()){
     grid.innerHTML='<div class="empty" style="grid-column:1/-1">Memuat data barang...</div>';
