@@ -170,79 +170,58 @@ function loadPdfLogo(){
 
 function pdfSectionTitle(doc,text,y){
   doc.setFont('helvetica','bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(5,5,5);
-  doc.text(text,14,y);
-  doc.setDrawColor(214,69,53);
-  doc.setLineWidth(0.8);
-  doc.line(14,y+2,26,y+2);
+  doc.setFontSize(10);
+  doc.setTextColor(20,20,20);
+  doc.text(text,15,y);
 }
 
-function pdfCover(doc,d,logo){
+function pdfLetterhead(doc,d,logo){
   const W=doc.internal.pageSize.getWidth();
-  doc.setFillColor(5,5,5);
-  doc.rect(0,0,W,34,'F');
-  doc.setFillColor(214,69,53);
-  doc.rect(0,34,W,1.2,'F');
-  let x=14;
+  let x=15;
   if(logo){
-    doc.addImage(logo,'PNG',14,7,20,20);
-    x=40;
+    doc.addImage(logo,'PNG',15,11,17,17);
+    x=36;
   }
-  doc.setTextColor(236,233,226);
+  doc.setTextColor(20,20,20);
   doc.setFont('helvetica','bold');
-  doc.setFontSize(20);
-  doc.text('DRUNX DIVISION',x,17,{charSpace:0.8});
+  doc.setFontSize(15);
+  doc.text('DRUNX DIVISION',x,18.5);
   doc.setFont('helvetica','normal');
-  doc.setFontSize(9.5);
-  doc.setTextColor(154,150,140);
-  doc.text('Laporan Penjualan per Admin',x,24);
   doc.setFontSize(8.5);
-  doc.text('Dicetak',W-14,15,{align:'right'});
-  doc.setTextColor(236,233,226);
-  doc.setFontSize(9.5);
-  doc.text(new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'}),W-14,21,{align:'right'});
-
-  doc.setTextColor(5,5,5);
+  doc.setTextColor(100,100,96);
+  doc.text('Kasir, Stok Gudang dan Keuangan Kas',x,24);
+  doc.setTextColor(20,20,20);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(13);
+  doc.text('LAPORAN PENJUALAN',W-15,18.5,{align:'right'});
   doc.setFont('helvetica','normal');
-  doc.setFontSize(9.5);
-  const info=[['Periode',idDate(d.from)+' s/d '+idDate(d.to)],['Admin',histAdminLabel()]];
-  info.forEach((r,i)=>{
-    doc.setTextColor(110,110,104);
-    doc.text(r[0],14,45+i*6);
-    doc.setTextColor(5,5,5);
-    doc.setFont('helvetica','bold');
-    doc.text(': '+r[1],32,45+i*6);
-    doc.setFont('helvetica','normal');
-  });
+  doc.setFontSize(8.5);
+  doc.setTextColor(100,100,96);
+  doc.text('Rekap transaksi per admin',W-15,24,{align:'right'});
+  doc.setDrawColor(20,20,20);
+  doc.setLineWidth(0.7);
+  doc.line(15,32,W-15,32);
+  doc.setLineWidth(0.2);
+  doc.line(15,33.4,W-15,33.4);
 
-  const cards=[];
-  if(d.rows.length){
-    cards.push(['TOTAL QTY',formatRibuan(d.qty)+' pcs']);
-    cards.push(['TOTAL PENJUALAN','Rp '+formatRibuan(d.total)]);
-    if(d.discount)cards.push(['TOTAL DISKON','Rp '+formatRibuan(d.discount)]);
-  }
-  if(d.cash.length)cards.push(['SELISIH KAS','Rp '+formatRibuan(d.cashIn-d.cashOut)]);
-  const gap=4;
-  const cw=(W-28-gap*(cards.length-1))/Math.max(cards.length,1);
-  cards.forEach((c,i)=>{
-    const cx=14+i*(cw+gap);
-    doc.setFillColor(246,245,242);
-    doc.setDrawColor(222,220,214);
-    doc.setLineWidth(0.3);
-    doc.roundedRect(cx,55,cw,19,2,2,'FD');
-    doc.setFillColor(5,5,5);
-    doc.rect(cx,57,1.2,15,'F');
+  const printed=new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});
+  const meta=[
+    ['Periode',idDate(d.from)+' s/d '+idDate(d.to)],
+    ['Admin',histAdminLabel()],
+    ['Dicetak pada',printed],
+    ['Dicetak oleh',typeof activeAdmin==='string'&&activeAdmin?activeAdmin:'-']
+  ];
+  doc.setFontSize(9);
+  meta.forEach((r,i)=>{
+    const my=41+i*5.2;
     doc.setFont('helvetica','normal');
-    doc.setFontSize(7.5);
-    doc.setTextColor(110,110,104);
-    doc.text(c[0],cx+5,62,{charSpace:0.3});
-    doc.setFont('helvetica','bold');
-    doc.setFontSize(12.5);
-    doc.setTextColor(5,5,5);
-    doc.text(c[1],cx+5,70);
+    doc.setTextColor(100,100,96);
+    doc.text(r[0],15,my);
+    doc.setTextColor(20,20,20);
+    doc.text(':',42,my);
+    doc.text(r[1],45,my);
   });
-  return 84;
+  return 66;
 }
 
 function pdfDecorate(doc){
@@ -252,28 +231,46 @@ function pdfDecorate(doc){
   for(let i=1;i<=n;i++){
     doc.setPage(i);
     if(i>1){
-      doc.setFillColor(5,5,5);
-      doc.rect(0,0,W,12,'F');
-      doc.setFillColor(214,69,53);
-      doc.rect(0,12,W,0.8,'F');
       doc.setFont('helvetica','bold');
-      doc.setFontSize(9.5);
-      doc.setTextColor(236,233,226);
-      doc.text('DRUNX DIVISION',14,8,{charSpace:0.5});
-      doc.setFont('helvetica','normal');
       doc.setFontSize(8.5);
-      doc.setTextColor(154,150,140);
-      doc.text('Laporan Penjualan per Admin',W-14,8,{align:'right'});
+      doc.setTextColor(20,20,20);
+      doc.text('DRUNX DIVISION',15,11);
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(100,100,96);
+      doc.text('Laporan Penjualan',W-15,11,{align:'right'});
+      doc.setDrawColor(20,20,20);
+      doc.setLineWidth(0.4);
+      doc.line(15,13.5,W-15,13.5);
     }
-    doc.setDrawColor(214,212,206);
-    doc.setLineWidth(0.3);
-    doc.line(14,H-14,W-14,H-14);
+    doc.setDrawColor(150,150,146);
+    doc.setLineWidth(0.2);
+    doc.line(15,H-14,W-15,H-14);
     doc.setFont('helvetica','normal');
     doc.setFontSize(8);
-    doc.setTextColor(120,118,112);
-    doc.text('Drunx Division  |  Dokumen dibuat otomatis oleh sistem kasir',14,H-9);
-    doc.text('Halaman '+i+' dari '+n,W-14,H-9,{align:'right'});
+    doc.setTextColor(100,100,96);
+    doc.text('Drunx Division - Laporan Penjualan',15,H-9);
+    doc.text('Halaman '+i+' dari '+n,W-15,H-9,{align:'right'});
   }
+}
+
+function pdfSignature(doc,y){
+  const W=doc.internal.pageSize.getWidth();
+  const H=doc.internal.pageSize.getHeight();
+  if(y>H-70){doc.addPage();y=28}
+  const boxW=58;
+  const xs=[15,W-15-boxW];
+  const titles=['Dibuat oleh,','Mengetahui,'];
+  const names=[typeof activeAdmin==='string'&&activeAdmin?activeAdmin:'',''];
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  doc.setTextColor(20,20,20);
+  xs.forEach((x,i)=>{
+    doc.text(titles[i],x+boxW/2,y,{align:'center'});
+    doc.setDrawColor(20,20,20);
+    doc.setLineWidth(0.25);
+    doc.line(x,y+24,x+boxW,y+24);
+    if(names[i])doc.text(names[i],x+boxW/2,y+29,{align:'center'});
+  });
 }
 
 async function exportPDF(){
@@ -284,52 +281,79 @@ async function exportPDF(){
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
   if(typeof doc.autoTable!=='function'){toast('Library tabel PDF belum termuat.','err');return}
   const logo=await loadPdfLogo();
-  let y=pdfCover(doc,d,logo);
+  let y=pdfLetterhead(doc,d,logo);
   const base={
-    theme:'striped',
-    margin:{top:20,bottom:20,left:14,right:14},
-    styles:{font:'helvetica',fontSize:9,cellPadding:2.4,textColor:[30,30,30],lineColor:[222,220,214],lineWidth:0.1,valign:'middle'},
-    headStyles:{fillColor:[5,5,5],textColor:[236,233,226],fontStyle:'bold',halign:'left'},
-    alternateRowStyles:{fillColor:[248,247,244]},
-    footStyles:{fillColor:[236,233,226],textColor:[5,5,5],fontStyle:'bold'}
+    theme:'plain',
+    margin:{top:20,bottom:20,left:15,right:15},
+    styles:{font:'helvetica',fontSize:8.5,cellPadding:{top:2.2,bottom:2.2,left:2,right:2},textColor:[25,25,25],valign:'middle',overflow:'linebreak'},
+    headStyles:{fillColor:[236,236,234],textColor:[20,20,20],fontStyle:'bold'},
+    footStyles:{fontStyle:'bold',textColor:[20,20,20]},
+    didDrawCell:h=>{
+      const c=h.cell;
+      const x2=c.x+c.width;
+      const yb=c.y+c.height;
+      doc.setDrawColor(20,20,20);
+      if(h.section==='head'){
+        doc.setLineWidth(0.4);
+        doc.line(c.x,c.y,x2,c.y);
+        doc.line(c.x,yb,x2,yb);
+      }else if(h.section==='foot'){
+        doc.setLineWidth(0.4);
+        if(h.row.index===0)doc.line(c.x,c.y,x2,c.y);
+      }else{
+        doc.setLineWidth(0.12);
+        doc.setDrawColor(190,190,186);
+        doc.line(c.x,yb,x2,yb);
+      }
+    }
   };
+  let lastY=y;
   if(d.rows.length){
-    pdfSectionTitle(doc,'RINCIAN PENJUALAN',y);
+    pdfSectionTitle(doc,'A. Rincian Penjualan',y);
     const foot=[];
-    if(d.discount)foot.push([{content:'Diskon',colSpan:4},{content:'-'+formatRibuan(d.discount),styles:{halign:'right'}}]);
-    foot.push([{content:'TOTAL',colSpan:3},{content:formatRibuan(d.qty),styles:{halign:'right'}},{content:formatRibuan(d.total),styles:{halign:'right'}}]);
+    if(d.discount)foot.push([{content:'Diskon',colSpan:5,styles:{halign:'right'}},{content:'-'+formatRibuan(d.discount),styles:{halign:'right'}}]);
+    foot.push([{content:'TOTAL',colSpan:4,styles:{halign:'right'}},{content:formatRibuan(d.qty),styles:{halign:'right'}},{content:formatRibuan(d.total),styles:{halign:'right'}}]);
     doc.autoTable(Object.assign({},base,{
-      startY:y+6,
-      head:[['Tanggal','Admin','Produk','Qty','Total Nominal']],
-      body:d.rows.map(r=>[idDate(r.tanggal),r.admin,r.produk,formatRibuan(r.qty),formatRibuan(r.total)]),
+      startY:y+3,
+      head:[['No','Tanggal','Admin','Produk','Qty','Total (Rp)']],
+      body:d.rows.map((r,i)=>[String(i+1),idDate(r.tanggal),r.admin,r.produk,formatRibuan(r.qty),formatRibuan(r.total)]),
       foot,
       showFoot:'lastPage',
-      columnStyles:{0:{cellWidth:24},1:{cellWidth:28},3:{halign:'right',cellWidth:16},4:{halign:'right',cellWidth:34}},
+      columnStyles:{0:{cellWidth:10,halign:'center'},1:{cellWidth:24},2:{cellWidth:26},4:{halign:'right',cellWidth:14},5:{halign:'right',cellWidth:32}},
       didParseCell:h=>{
-        if(h.section==='head'&&(h.column.index===3||h.column.index===4))h.cell.styles.halign='right';
+        if(h.section==='head'){
+          if(h.column.index===0)h.cell.styles.halign='center';
+          if(h.column.index>=4)h.cell.styles.halign='right';
+        }
       }
     }));
-    y=doc.lastAutoTable.finalY+12;
+    lastY=doc.lastAutoTable.finalY;
+    y=lastY+12;
   }
   if(d.cash.length){
-    if(y>245){doc.addPage();y=26}
-    pdfSectionTitle(doc,'KAS MANUAL',y);
+    if(y>235){doc.addPage();y=28}
+    pdfSectionTitle(doc,(d.rows.length?'B':'A')+'. Kas Manual',y);
     doc.autoTable(Object.assign({},base,{
-      startY:y+6,
-      head:[['Tanggal','Jenis','Keterangan','Admin','Nominal']],
-      body:d.cash.map(c=>[idDate(c.tanggal),c.jenis,c.note,c.admin,(c.out?'-':'')+formatRibuan(c.amount)]),
+      startY:y+3,
+      head:[['No','Tanggal','Jenis','Keterangan','Admin','Nominal (Rp)']],
+      body:d.cash.map((c,i)=>[String(i+1),idDate(c.tanggal),c.jenis,c.note,c.admin,(c.out?'-':'')+formatRibuan(c.amount)]),
       foot:[
-        [{content:'Total Kas Masuk',colSpan:4},{content:formatRibuan(d.cashIn),styles:{halign:'right'}}],
-        [{content:'Total Kas Keluar',colSpan:4},{content:'-'+formatRibuan(d.cashOut),styles:{halign:'right'}}],
-        [{content:'Selisih Kas',colSpan:4},{content:formatRibuan(d.cashIn-d.cashOut),styles:{halign:'right'}}]
+        [{content:'Total Kas Masuk',colSpan:5,styles:{halign:'right'}},{content:formatRibuan(d.cashIn),styles:{halign:'right'}}],
+        [{content:'Total Kas Keluar',colSpan:5,styles:{halign:'right'}},{content:(d.cashOut?'-':'')+formatRibuan(d.cashOut),styles:{halign:'right'}}],
+        [{content:'Selisih Kas',colSpan:5,styles:{halign:'right'}},{content:formatRibuan(d.cashIn-d.cashOut),styles:{halign:'right'}}]
       ],
       showFoot:'lastPage',
-      columnStyles:{0:{cellWidth:24},1:{cellWidth:22},3:{cellWidth:28},4:{halign:'right',cellWidth:34}},
+      columnStyles:{0:{cellWidth:10,halign:'center'},1:{cellWidth:24},2:{cellWidth:22},4:{cellWidth:26},5:{halign:'right',cellWidth:32}},
       didParseCell:h=>{
-        if(h.section==='head'&&h.column.index===4)h.cell.styles.halign='right';
+        if(h.section==='head'){
+          if(h.column.index===0)h.cell.styles.halign='center';
+          if(h.column.index===5)h.cell.styles.halign='right';
+        }
       }
     }));
+    lastY=doc.lastAutoTable.finalY;
   }
+  pdfSignature(doc,lastY+16);
   pdfDecorate(doc);
   doc.save(histFileName('pdf'));
   toast('File PDF diunduh');
