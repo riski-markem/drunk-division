@@ -30,6 +30,9 @@ body[data-screen="gate"] .gate{display:flex}
 .top{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:14px 0 10px}
 .logo{width:48px;height:48px;flex:none;border-radius:50%;box-shadow:0 0 0 2px var(--bone);object-fit:cover}
 .top h1{font:400 clamp(20px,5.4vw,34px)/1 var(--stencil);letter-spacing:.03em;flex:1;min-width:0}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);color:var(--dim);transition:color .15s,border-color .15s,background .15s}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn:hover,.icon-btn:active{color:var(--bone);border-color:var(--bone);background:var(--panel2)}
 .top-actions{display:flex;align-items:center;gap:8px;width:100%}
 .admin-badge{display:inline-flex;align-items:center;justify-content:center;flex:1;min-height:44px;padding:0 14px;border:2px solid var(--bone);border-radius:10px;font:400 16px/1 var(--stencil);letter-spacing:.03em;white-space:nowrap}
 
