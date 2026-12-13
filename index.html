@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>DRUNX DIVISION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tab="kasir" data-screen="gate">
+
+<main class="gate" id="gate">
+<img class="gate-logo" alt="Drunx Division" src="assets/logo.png" onerror="this.style.visibility='hidden'">
+<h1>DRUNX DIVISION</h1>
+<p class="gate-sub">Pilih akun yang bertugas</p>
+<div class="gate-btns" id="gateBtns">
+<button class="gate-btn" onclick="selectAdmin('Super Admin')">Super Admin</button>
+<button class="gate-btn" onclick="selectAdmin('Admin 1')">Admin 1</button>
+</div>
+<div id="loginBox" hidden style="width:100%">
+<form class="login" id="loginForm" onsubmit="return submitLogin(event)" novalidate>
+<h2>Masuk Super Admin</h2>
+<label>Username<input id="loginEmail" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+<label>Password<input id="loginPass" type="password" autocomplete="current-password"></label>
+<div class="login-err" id="loginErr" role="alert"></div>
+<div class="actions">
+<button class="btn ghost" type="button" onclick="cancelLogin()">Batal</button>
+<button class="btn" type="submit" id="loginBtn">Masuk</button>
+</div>
+</form>
+</div>
+</main>
+
+<div class="wrap" id="app" hidden>
+<header class="top">
+<img class="logo" alt="Drunx Division" src="assets/logo.png" onerror="this.style.visibility='hidden'">
+<h1>DRUNX DIVISION</h1>
+<div class="top-actions">
+<span class="admin-badge" id="adminBadge"></span>
+<button class="btn ghost sm" id="switchBtn" onclick="changeAdmin()">Ganti Akun</button>
+<button class="btn ghost sm" data-super onclick="openData()">Data</button>
+</div>
+</header>
+<nav class="nav" id="nav">
+<button data-tab="kasir" onclick="showTab('kasir')" title="Kasir" aria-label="Kasir"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="6" rx="1.5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M8 13h2m3 0h3M8 17h2m3 0h3"/></svg><span>KASIR</span></button>
+<button data-tab="stock" onclick="showTab('stock')" title="Stock Gudang" aria-label="Stock Gudang"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg><span>STOCK GUDANG</span></button>
+<button data-tab="sales" onclick="showTab('sales')" title="Pendapatan Penjualan" aria-label="Pendapatan Penjualan"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/><path d="M15 8h4v4"/></svg><span>PENDAPATAN PENJUALAN</span></button>
+<button data-tab="cash" onclick="showTab('cash')" title="Keuangan Kas" aria-label="Keuangan Kas"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 10h-5a2 2 0 0 0 0 4h5z"/></svg><span>KEUANGAN KAS</span></button>
+</nav>
+
+<section id="tab-kasir">
+<div class="kasir">
+<div>
+<div class="search"><input id="q" type="search" placeholder="Cari nama atau kode barang" autocomplete="off" oninput="renderCatalog()"></div>
+<div class="bs"><h2>Best seller</h2><div class="bs-list" id="bs"></div></div>
+<div class="grid" id="grid"></div>
+</div>
+<aside class="cart panel" id="cart">
+<div class="cart-head"><h2>Keranjang</h2><div style="display:flex;gap:6px"><button class="btn ghost sm" onclick="clearCart()">Kosongkan</button><button class="btn ghost sm close-cart" onclick="toggleCart(false)">Tutup</button></div></div>
+<div class="lines" id="lines"></div>
+<div class="sum">
+<div class="r"><span class="muted">Subtotal</span><span id="sSub">Rp 0</span></div>
+<div class="disc">
+<select id="dType" onchange="calcTotals()"><option value="nom">Diskon Rp</option><option value="pct">Diskon %</option></select>
+<input id="dVal" type="text" inputmode="numeric" data-num placeholder="0" autocomplete="off" oninput="calcTotals()">
+</div>
+<div class="r"><span class="muted">Potongan</span><span id="sDisc">Rp 0</span></div>
+<div class="r big"><span>Total</span><span id="sTotal">Rp 0</span></div>
+</div>
+<div class="seg" id="methods">
+<button data-m="Tunai" onclick="setMethod('Tunai')">Tunai</button>
+<button data-m="Transfer" onclick="setMethod('Transfer')">Transfer</button>
+<button data-m="QRIS" onclick="setMethod('QRIS')">QRIS</button>
+</div>
+<div id="payBox" class="sum">
+<label>Uang diterima<input id="pay" type="text" inputmode="numeric" data-num placeholder="0" autocomplete="off" oninput="calcTotals()"></label>
+<div class="quick"><button onclick="setPay('exact')">Uang pas</button><button onclick="setPay(50000)">50.000</button><button onclick="setPay(100000)">100.000</button><button onclick="setPay(200000)">200.000</button></div>
+<div class="r"><span class="muted">Kembalian</span><b class="change" id="sChange">Rp 0</b></div>
+</div>
+<button class="btn" id="payBtn" onclick="checkout()" disabled>Bayar</button>
+</aside>
+</div>
+</section>
+
+<section id="tab-stock" hidden>
+<div class="toolbar">
+<div class="grow"><input id="sq" type="search" placeholder="Cari artikel atau kode" autocomplete="off" oninput="renderStock()"></div>
+<button class="btn" onclick="openProductForm('')">Tambah barang</button>
+</div>
+<div class="stats" id="stockStats"></div>
+<div class="plist" id="plist"></div>
+</section>
+
+<section id="tab-sales" hidden>
+<div class="toolbar"><div class="grow"><input id="sm" type="month" onchange="renderSales()"></div></div>
+<div class="stats" id="salesStats"></div>
+<div class="days" id="days"></div>
+</section>
+
+<section id="tab-cash" hidden>
+<div class="saldo" id="saldo"></div>
+<div class="panel" style="margin-bottom:14px">
+<h2>Catat kas</h2>
+<div class="cashform">
+<label>Jenis<select id="cType"><option value="in">Kas masuk</option><option value="out">Kas keluar</option></select></label>
+<label>Nominal<input id="cAmt" type="text" inputmode="numeric" data-num placeholder="0" autocomplete="off"></label>
+<label>Keterangan<input id="cNote" type="text" placeholder="Contoh: bayar listrik" autocomplete="off"></label>
+<button class="btn" onclick="addCash()">Simpan</button>
+</div>
+</div>
+<div class="toolbar"><div class="grow"><input id="cm" type="month" onchange="renderCash()"></div></div>
+<div class="stats" id="cashStats"></div>
+<div class="ledger" id="ledger"></div>
+
+<div class="panel hist" data-super>
+<h2>History Penjualan per Admin</h2>
+<div class="hist-filters">
+<label>Dari tanggal<input id="hFrom" type="date" onchange="renderHistory()"></label>
+<label>Sampai tanggal<input id="hTo" type="date" onchange="renderHistory()"></label>
+<label>Admin<select id="hAdmin" onchange="renderHistory()"></select></label>
+</div>
+<div class="hist-actions">
+<button class="btn" onclick="exportExcel()">Export Excel</button>
+<button class="btn ghost" onclick="exportPDF()">Export PDF</button>
+</div>
+<div class="hist-meta" id="hMeta"></div>
+<div id="hTable"></div>
+</div>
+</section>
+</div>
+
+<button class="fab" id="fab" onclick="toggleCart(true)"><span id="fabN">Keranjang</span><b id="fabT">Rp 0</b></button>
+<div class="scrim" id="scrim" onclick="toggleCart(false)"></div>
+<div id="modal" onclick="if(event.target===this)closeModal()"></div>
+<div class="toasts" id="toasts"></div>
+<div id="printArea"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/core.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/kasir.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/sales.js"></script>
+<script src="js/cash.js"></script>
+<script src="js/history.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

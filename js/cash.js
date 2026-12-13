@@ -1,0 +1,98 @@
+let savingCash=false;
+
+function cashEntries(){
+  const fromSales=store.sales.map(s=>({
+    id:s.id,
+    ts:s.ts,
+    tanggal:tanggalOf(s),
+    type:'in',
+    amount:s.total,
+    note:'Penjualan '+s.no+' ('+s.method+')',
+    admin:adminOf(s),
+    auto:true
+  }));
+  const manual=store.cash.map(c=>({
+    id:c.id,
+    ts:c.ts,
+    tanggal:c.tanggal||dkey(c.ts),
+    type:c.type,
+    amount:c.amount,
+    note:c.note,
+    admin:c.admin||NO_ADMIN_LABEL,
+    auto:false
+  }));
+  return fromSales.concat(manual).sort((a,b)=>b.ts-a.ts);
+}
+
+function renderCash(){
+  const cm=$('cm');
+  if(!cm.value)cm.value=mkey(Date.now());
+  if(!dataLoaded()){
+    $('saldo').innerHTML='';
+    $('cashStats').innerHTML='';
+    $('ledger').innerHTML='<div class="empty">Memuat data kas...</div>';
+    return;
+  }
+  const all=cashEntries();
+  const saldo=all.reduce((a,e)=>a+(e.type==='in'?e.amount:-e.amount),0);
+  const box=$('saldo');
+  box.className='saldo'+(saldo<0?' neg':'');
+  box.innerHTML='<small>Saldo kas</small><b>'+rp(saldo)+'</b>';
+  const month=cm.value;
+  const rows=all.filter(e=>e.tanggal.slice(0,7)===month);
+  const masuk=rows.filter(e=>e.type==='in').reduce((a,e)=>a+e.amount,0);
+  const keluar=rows.filter(e=>e.type==='out').reduce((a,e)=>a+e.amount,0);
+  $('cashStats').innerHTML=
+    '<div class="stat"><small>Kas masuk</small><b>'+rp(masuk)+'</b></div>'+
+    '<div class="stat"><small>Kas keluar</small><b>'+rp(keluar)+'</b></div>'+
+    '<div class="stat'+(masuk-keluar<0?' neg':'')+'"><small>Selisih bulan ini</small><b>'+rp(masuk-keluar)+'</b></div>';
+  if(!rows.length){
+    $('ledger').innerHTML='<div class="empty">Belum ada catatan kas di bulan ini</div>';
+    return;
+  }
+  $('ledger').innerHTML=rows.map(e=>{
+    const d=new Date(e.ts);
+    const when=p2(d.getDate())+'/'+p2(d.getMonth()+1)+' '+fmtTime(e.ts);
+    const act=e.auto?'<span class="tag none">Otomatis</span>':'<button class="btn danger sm" onclick="deleteCash('+ja(e.id)+')">Hapus</button>';
+    return '<div class="led"><span>'+esc(e.note)+'</span><span class="a'+(e.type==='out'?' out':'')+'">'+(e.type==='out'?'-':'+')+rp(e.amount)+'</span>'+
+      '<small>'+when+' · '+esc(e.admin)+'</small><span style="text-align:right">'+act+'</span></div>';
+  }).join('');
+}
+
+async function addCash(){
+  if(!requireSuper()||savingCash)return;
+  const type=$('cType').value==='out'?'out':'in';
+  const amount=getNum('cAmt');
+  const note=$('cNote').value.trim();
+  if(!amount){toast('Isi nominal kas','err');return}
+  if(!note){toast('Isi keterangan kas','err');return}
+  savingCash=true;
+  try{
+    await fbAddCash({type,amount,note,admin:activeAdmin});
+    $('cAmt').value='';
+    $('cNote').value='';
+    toast(type==='out'?'Kas keluar tercatat':'Kas masuk tercatat');
+  }catch(e){
+    toast(fbErrMsg(e),'err');
+  }finally{
+    savingCash=false;
+  }
+}
+
+function deleteCash(id){
+  if(!requireSuper())return;
+  const c=store.cash.find(x=>x.id===id);
+  if(!c)return;
+  openModal('<h2>Hapus catatan kas?</h2><p style="margin-bottom:14px">'+esc(c.note)+' senilai '+rp(c.amount)+' akan dihapus dan saldo dihitung ulang.</p>'+
+    '<div style="display:flex;gap:8px"><button class="btn danger" onclick="confirmDeleteCash('+ja(id)+')">Hapus</button><button class="btn ghost" onclick="closeModal()">Batal</button></div>');
+}
+async function confirmDeleteCash(id){
+  if(!requireSuper())return;
+  try{
+    await fbDeleteCash(id);
+    closeModal();
+    toast('Catatan kas dihapus');
+  }catch(e){
+    toast(fbErrMsg(e),'err');
+  }
+}
