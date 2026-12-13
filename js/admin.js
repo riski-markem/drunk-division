@@ -98,8 +98,15 @@ async function submitLogin(ev){
   return false;
 }
 
-async function changeAdmin(){
+function changeAdmin(){
+  const title=isSuper()?'Yakin ingin keluar?':'Yakin ingin ganti admin?';
+  const yes=isSuper()?'Ya, keluar':'Ya, ganti';
+  openModal('<h2>'+title+'</h2><p style="margin-bottom:14px">Anda akan kembali ke layar pemilihan admin. Keranjang yang belum dibayar akan dikosongkan.</p>'+
+    '<div style="display:flex;gap:8px"><button class="btn danger" onclick="confirmChangeAdmin()">'+yes+'</button><button class="btn ghost" onclick="closeModal()">Batal</button></div>');
+}
+async function confirmChangeAdmin(){
   const wasSuper=isSuper();
+  closeModal();
   showGate();
   if(wasSuper){
     try{await fbLogout()}catch(e){}
