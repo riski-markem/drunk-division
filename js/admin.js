@@ -33,7 +33,11 @@ function enterApp(){
   applyRole();
   $('adminBadge').textContent=activeAdmin;
   const sw=$('switchBtn');
-  if(sw)sw.textContent=isSuper()?'Logout':'Ganti Akun';
+  if(sw){
+    const label=isSuper()?'Logout':'Ganti Akun';
+    sw.title=label;
+    sw.setAttribute('aria-label',label);
+  }
   setBusy(false);
   setScreen('app');
   startSync();
