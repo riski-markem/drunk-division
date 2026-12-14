@@ -160,8 +160,17 @@ function calcTotals(){
   $('sSub').textContent=rp(t.sub);
   $('sDisc').textContent=rp(t.disc);
   $('sTotal').textContent=rp(t.total);
-  $('fabN').textContent=n?'Keranjang · '+n+' item':'Keranjang';
+  const badge=$('fabN');
+  if(badge.textContent!==String(n)){
+    badge.textContent=n;
+    badge.classList.remove('pop');
+    void badge.offsetWidth;
+    badge.classList.add('pop');
+  }
   $('fabT').textContent=rp(t.total);
+  const bar=$('fab');
+  bar.classList.toggle('show',n>0);
+  bar.setAttribute('aria-label','Lihat keranjang, '+n+' item, total '+rp(t.total));
   const cash=method==='Tunai';
   $('payBox').hidden=!cash;
   const paid=cash?getNum('pay'):t.total;
