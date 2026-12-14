@@ -54,10 +54,10 @@
 </div>
 </header>
 <nav class="nav" id="nav">
-<button data-tab="kasir" onclick="showTab('kasir')" title="Kasir" aria-label="Kasir"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="6" rx="1.5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M8 13h2m3 0h3M8 17h2m3 0h3"/></svg><span>KASIR</span></button>
-<button data-tab="stock" onclick="showTab('stock')" title="Stock Gudang" aria-label="Stock Gudang"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg><span>STOCK GUDANG</span></button>
-<button data-tab="sales" onclick="showTab('sales')" title="Pendapatan Penjualan" aria-label="Pendapatan Penjualan"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/><path d="M15 8h4v4"/></svg><span>PENDAPATAN PENJUALAN</span></button>
-<button data-tab="cash" onclick="showTab('cash')" title="Keuangan Kas" aria-label="Keuangan Kas"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 10h-5a2 2 0 0 0 0 4h5z"/></svg><span>KEUANGAN KAS</span></button>
+<button data-tab="kasir" onclick="showTab('kasir')" title="Kasir" aria-label="Kasir"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>BERANDA</span></button>
+<button data-tab="stock" onclick="showTab('stock')" title="Stock Gudang" aria-label="Stock Gudang"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg><span>PRODUK</span></button>
+<button data-tab="sales" onclick="showTab('sales')" title="Pendapatan Penjualan" aria-label="Pendapatan Penjualan"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/><path d="M15 8h4v4"/></svg><span>LAPORAN</span></button>
+<button data-tab="cash" onclick="showTab('cash')" title="Keuangan Kas" aria-label="Keuangan Kas"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 10h-5a2 2 0 0 0 0 4h5z"/></svg><span>KEUANGAN</span></button>
 </nav>
 
 <section id="tab-kasir">
@@ -142,7 +142,7 @@
 </section>
 </div>
 
-<button class="fab" id="fab" onclick="toggleCart(true)"><span id="fabN">Keranjang</span><b id="fabT">Rp 0</b></button>
+<button class="fab" id="fab" type="button" onclick="toggleCart(true)" aria-label="Lihat keranjang"><span class="fab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg><b id="fabN">0</b></span><span class="fab-tot"><small>Total belanja</small><b id="fabT">Rp 0</b></span><span class="fab-go">Lihat Keranjang<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></button>
 <div class="scrim" id="scrim" onclick="toggleCart(false)"></div>
 <div id="modal" onclick="if(event.target===this)closeModal()"></div>
 <div class="toasts" id="toasts"></div>
