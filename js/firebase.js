@@ -8,7 +8,7 @@ const firebaseConfig={
 };
 
 const FB_ADMIN_NAMES=['Super Admin','Admin 1'];
-const FB_METHODS=['Cash','Transfer','Laku di Shopee','Laku di TikTok'];
+const FB_METHODS=['Cash','Transfer','Shopee','TikTok'];
 const FB_COL={products:'products',transactions:'transactions',cash:'cash_flows',admins:'admins'};
 
 let fbAuth=null;
