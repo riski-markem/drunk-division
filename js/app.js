@@ -1,5 +1,5 @@
 function bootApp(){
-  setMethod('Tunai');
+  setMethod('Cash');
   renderCart();
   initAuth();
 }

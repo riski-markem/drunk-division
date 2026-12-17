@@ -1,5 +1,5 @@
 let cart=[];
-let method='Tunai';
+let method='Cash';
 let paying=false;
 let currentReceipt='';
 const receiptCache={};
@@ -171,7 +171,7 @@ function calcTotals(){
   const bar=$('fab');
   bar.classList.toggle('show',n>0);
   bar.setAttribute('aria-label','Lihat keranjang, '+n+' item, total '+rp(t.total));
-  const cash=method==='Tunai';
+  const cash=method==='Cash';
   $('payBox').hidden=!cash;
   const paid=cash?getNum('pay'):t.total;
   const change=paid-t.total;
@@ -198,7 +198,7 @@ function resetCart(){
   $('dVal').value='';
   $('dType').value='nom';
   $('pay').value='';
-  setMethod('Tunai');
+  setMethod('Cash');
   renderCart();
 }
 function clearCart(){
@@ -210,7 +210,7 @@ async function checkout(){
   if(paying||!cart.length)return;
   if(!activeAdmin){toast('Pilih akun dulu','err');return}
   const t=totals();
-  const paid=method==='Tunai'?getNum('pay'):t.total;
+  const paid=method==='Cash'?getNum('pay'):t.total;
   if(t.total<=0){toast('Total belum valid','err');return}
   if(paid<t.total){toast('Uang diterima kurang','err');return}
   paying=true;
@@ -241,7 +241,7 @@ function receiptHtml(s){
     '<div>'+esc(i.name)+'</div><div class="rl"><span>'+esc(i.size)+' '+i.qty+' x '+fmt(i.price)+'</span><span>'+fmt(i.qty*i.price)+'</span></div>'
   ).join('');
   const disc=s.discount?'<div class="rl"><span>Diskon</span><span>-'+fmt(s.discount)+'</span></div>':'';
-  const pay=s.method==='Tunai'?'<div class="rl"><span>Tunai</span><span>'+fmt(s.paid)+'</span></div><div class="rl"><span>Kembali</span><span>'+fmt(s.change)+'</span></div>':'';
+  const pay=s.method==='Cash'?'<div class="rl"><span>Cash</span><span>'+fmt(s.paid)+'</span></div><div class="rl"><span>Kembali</span><span>'+fmt(s.change)+'</span></div>':'';
   return '<div class="rc"><div class="c"><b>DRUNX DIVISION</b></div><div class="c">'+esc(s.no)+'</div><div class="c">'+tgl+'</div><div class="c">Kasir: '+esc(adminOf(s))+'</div><hr>'+
     rows+'<hr><div class="rl"><span>Subtotal</span><span>'+fmt(s.subtotal)+'</span></div>'+disc+
     '<div class="rl"><b>TOTAL</b><b>'+fmt(s.total)+'</b></div><div class="rl"><span>Bayar</span><span>'+esc(s.method)+'</span></div>'+pay+

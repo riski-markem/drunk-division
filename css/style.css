@@ -114,7 +114,7 @@ label{display:flex;flex-direction:column;gap:5px;color:var(--dim);font-size:14px
 .sum .r{display:flex;justify-content:space-between;align-items:center;gap:10px;white-space:nowrap}
 .sum .big{font:400 28px/1 var(--stencil);padding-top:4px}
 .disc{display:grid;grid-template-columns:104px 1fr;gap:8px}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .seg button{border:1px solid var(--line);border-radius:10px;min-height:44px;font-weight:600}
 .seg button.on{background:var(--bone);color:#000;border-color:var(--bone)}
 .quick{display:flex;gap:6px;flex-wrap:wrap}
