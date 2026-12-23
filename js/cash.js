@@ -1,16 +1,6 @@
 let savingCash=false;
 
 function cashEntries(){
-  const fromSales=store.sales.map(s=>({
-    id:s.id,
-    ts:s.ts,
-    tanggal:tanggalOf(s),
-    type:'in',
-    amount:s.total,
-    note:'Penjualan '+s.no+' ('+s.method+')',
-    admin:adminOf(s),
-    auto:true
-  }));
   const manual=store.cash.map(c=>({
     id:c.id,
     ts:c.ts,
@@ -21,7 +11,7 @@ function cashEntries(){
     admin:c.admin||NO_ADMIN_LABEL,
     auto:false
   }));
-  return fromSales.concat(manual).sort((a,b)=>b.ts-a.ts);
+  return manual.sort((a,b)=>b.ts-a.ts);
 }
 
 function renderCash(){
@@ -30,6 +20,7 @@ function renderCash(){
   if(!dataLoaded()){
     $('saldo').innerHTML='';
     $('cashStats').innerHTML='';
+    $('cashSales').innerHTML='';
     $('ledger').innerHTML='<div class="empty">Memuat data kas...</div>';
     return;
   }
@@ -37,7 +28,7 @@ function renderCash(){
   const saldo=all.reduce((a,e)=>a+(e.type==='in'?e.amount:-e.amount),0);
   const box=$('saldo');
   box.className='saldo'+(saldo<0?' neg':'');
-  box.innerHTML='<small>Saldo kas</small><b>'+rp(saldo)+'</b>';
+  box.innerHTML='<small>Saldo kas operasional</small><b>'+rp(saldo)+'</b>';
   const month=cm.value;
   const rows=all.filter(e=>e.tanggal.slice(0,7)===month);
   const masuk=rows.filter(e=>e.type==='in').reduce((a,e)=>a+e.amount,0);
@@ -46,6 +37,14 @@ function renderCash(){
     '<div class="stat"><small>Kas masuk</small><b>'+rp(masuk)+'</b></div>'+
     '<div class="stat"><small>Kas keluar</small><b>'+rp(keluar)+'</b></div>'+
     '<div class="stat'+(masuk-keluar<0?' neg':'')+'"><small>Selisih bulan ini</small><b>'+rp(masuk-keluar)+'</b></div>';
+  const monthSales=store.sales.filter(s=>tanggalOf(s).slice(0,7)===month);
+  const totalSales=monthSales.reduce((a,s)=>a+s.total,0);
+  const methods=FB_METHODS.slice();
+  monthSales.forEach(s=>{if(!methods.includes(s.method))methods.push(s.method)});
+  $('cashSales').innerHTML=
+    '<div class="stat"><small>Total penjualan</small><b>'+rp(totalSales)+'</b></div>'+
+    methods.map(m=>'<div class="stat"><small>'+esc(m)+'</small><b>'+rp(monthSales.filter(s=>s.method===m).reduce((a,s)=>a+s.total,0))+'</b></div>').join('')+
+    '<div class="stat'+(totalSales-keluar<0?' neg':'')+'"><small>Penjualan dikurangi kas keluar</small><b>'+rp(totalSales-keluar)+'</b></div>';
   if(!rows.length){
     $('ledger').innerHTML='<div class="empty">Belum ada catatan kas di bulan ini</div>';
     return;

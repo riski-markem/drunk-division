@@ -38,7 +38,15 @@ function renderStock(){
   }).join('');
 }
 
-function sizeRowHtml(s,q){
+function sizeRowHtml(s,q,existing){
+  if(existing){
+    return '<div class="sizerow" data-base="'+q+'" style="display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;margin-bottom:8px;align-items:center">'+
+      '<input class="sz-s" type="text" value="'+esc(s||'')+'" readonly aria-label="Size">'+
+      '<button class="btn ghost sm sz-sign" type="button" data-sign="1" onclick="toggleSign(this)" aria-label="Tambah atau kurangi stok">+</button>'+
+      '<input class="sz-d" type="text" inputmode="numeric" data-num placeholder="Jumlah" autocomplete="off" oninput="calcSize(this)" aria-label="Jumlah perubahan stok">'+
+      '<button class="btn ghost sm" onclick="delSizeRow(this)" aria-label="Hapus size">×</button>'+
+      '<div class="muted sz-info" style="grid-column:1/-1">Stok '+formatRibuan(q)+'</div></div>';
+  }
   return '<div class="sizerow" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px">'+
     '<input class="sz-s" type="text" placeholder="Size (S, M, 42)" maxlength="12" value="'+esc(s||'')+'" aria-label="Size">'+
     '<input class="sz-q" type="text" inputmode="numeric" data-num placeholder="Stok" value="'+(q?formatRibuan(q):'')+'" aria-label="Stok">'+
@@ -50,6 +58,33 @@ function addSizeRow(s,q){
   const holder=document.createElement('div');
   holder.innerHTML=sizeRowHtml(typeof s==='string'?s:'',typeof q==='number'?q:0);
   box.appendChild(holder.firstChild);
+}
+function rowQty(row){
+  if(row.dataset.base===undefined)return parseAngka(row.querySelector('.sz-q').value);
+  const base=Number(row.dataset.base)||0;
+  const delta=parseAngka(row.querySelector('.sz-d').value);
+  const sign=Number(row.querySelector('.sz-sign').dataset.sign)||1;
+  return base+sign*delta;
+}
+function calcSize(el){
+  const row=el.closest('.sizerow');
+  if(!row)return;
+  const info=row.querySelector('.sz-info');
+  const base=Number(row.dataset.base)||0;
+  const delta=parseAngka(row.querySelector('.sz-d').value);
+  const sign=Number(row.querySelector('.sz-sign').dataset.sign)||1;
+  const next=base+sign*delta;
+  info.style.color=next<0?'var(--red)':'';
+  if(!delta){info.textContent='Stok '+formatRibuan(base);return}
+  info.textContent=next<0
+    ?'Stok '+formatRibuan(base)+' dikurangi '+formatRibuan(delta)+' melebihi stok'
+    :'Stok '+formatRibuan(base)+(sign>0?' + ':' − ')+formatRibuan(delta)+' = '+formatRibuan(next);
+}
+function toggleSign(btn){
+  const minus=btn.dataset.sign==='1';
+  btn.dataset.sign=minus?'-1':'1';
+  btn.textContent=minus?'−':'+';
+  calcSize(btn);
 }
 function delSizeRow(btn){
   const row=btn.closest('.sizerow');
@@ -115,7 +150,7 @@ function openProductForm(id){
   if(id&&!p){toast('Barang tidak ditemukan','err');return}
   formId=p?p.id:'';
   formPhoto=p?p.photo:'';
-  const rows=p&&p.stok.length?p.stok.map(r=>sizeRowHtml(r.s,r.q)).join(''):sizeRowHtml('','');
+  const rows=p&&p.stok.length?p.stok.map(r=>sizeRowHtml(r.s,r.q,true)).join(''):sizeRowHtml('','');
   openModal(
     '<h2>'+(p?'Ubah barang':'Tambah barang')+'</h2>'+
     '<div style="display:flex;flex-direction:column;gap:12px">'+
@@ -142,8 +177,10 @@ async function saveProduct(){
   const price=getNum('pfPrice');
   const stok=Array.from(document.querySelectorAll('#sizeRows .sizerow')).map(r=>({
     s:r.querySelector('.sz-s').value,
-    q:parseAngka(r.querySelector('.sz-q').value)
+    q:rowQty(r)
   })).filter(r=>String(r.s).trim());
+  const minus=stok.find(r=>r.q<0);
+  if(minus){toast('Pengurangan stok size '+String(minus.s).trim()+' melebihi stok','err');return}
   if(!code||!name){toast('Kode dan nama artikel wajib diisi','err');return}
   if(!price){toast('Harga jual wajib diisi','err');return}
   if(!stok.length){toast('Isi minimal satu size','err');return}
