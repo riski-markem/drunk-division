@@ -13,23 +13,31 @@ function normProduct(d){
   };
 }
 function normSale(d){
+  let cut=0;
+  const items=(d.items||[]).map(i=>{
+    const qty=num(i.qty);
+    const sold=num(i.price);
+    const price=Math.max(sold,num(i.normal));
+    cut+=(price-sold)*qty;
+    return {
+      pid:String(i.pid||''),
+      code:String(i.code||''),
+      name:String(i.name||''),
+      size:String(i.size||''),
+      qty,
+      price,
+      hpp:num(i.hpp)
+    };
+  });
   return {
     id:d.id,
     no:String(d.no||''),
     ts:Number(d.ts)||0,
     tanggal:d.tanggal||'',
     admin:d.admin||'',
-    items:(d.items||[]).map(i=>({
-      pid:String(i.pid||''),
-      code:String(i.code||''),
-      name:String(i.name||''),
-      size:String(i.size||''),
-      qty:num(i.qty),
-      price:num(i.price),
-      hpp:num(i.hpp)
-    })),
-    subtotal:num(d.subtotal),
-    discount:num(d.discount),
+    items,
+    subtotal:num(d.subtotal)+cut,
+    discount:num(d.discount)+cut,
     total:num(d.total),
     method:d.method||'',
     paid:num(d.paid),
