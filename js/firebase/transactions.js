@@ -42,7 +42,7 @@ async function fbCheckout(input){
       }
       row.q-=l.qty;
       p.sold+=l.qty;
-      return {pid:l.pid,code:p.data.code,name:p.data.name,size:l.size,qty:l.qty,price:l.price,hpp:num(p.data.hpp)};
+      return {pid:l.pid,code:p.data.code,name:p.data.name,size:l.size,qty:l.qty,price:l.price,normal:num(p.data.price),hpp:num(p.data.hpp)};
     });
     const {sub: subtotal, disc: discount, total} = calculateTotals(items, 'nom', num(input.discount));
     const paid=num(input.paid);
